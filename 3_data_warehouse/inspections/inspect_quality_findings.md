@@ -13,3 +13,12 @@ Count of rows: 3475226
 | Large trip distance | trip_distance|
 | Large fare amount | fare_amount |
 | Negative fees | fare_amount, extra, mta_tax, tip_amount, tolls_amount, improvement_surcharge, total_amount, congestion_surcharge, Airport_fee, cbd_congestion_fee |
+
+## Taxi Zones
+For Jan-2025 (2026-11-29)
+
+Count of rows: 265
+
+| Problem | Column name |
+| --- | --- |
+| There are names that have more than one id | Zone, location_ids |
