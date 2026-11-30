@@ -1,6 +1,6 @@
 <mxfile host="app.diagrams.net">
   <diagram name="Page-1" id="Yu-BTi1iYovn6Ni-Uql4">
-    <mxGraphModel dx="1140" dy="655" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+    <mxGraphModel dx="1339" dy="655" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
@@ -37,8 +37,8 @@
         <mxCell id="uA4Ivkk-DOXssOZ8pqqx-10" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=default;align=center;verticalAlign=middle;rounded=0;fontFamily=Verdana;fontSize=14;fontStyle=1" value="Consumer" vertex="1">
           <mxGeometry height="30" width="90" x="725" y="166" as="geometry" />
         </mxCell>
-        <mxCell id="uA4Ivkk-DOXssOZ8pqqx-12" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=default;align=center;verticalAlign=middle;rounded=0;fontFamily=Verdana;fontSize=27;fontColor=#666666;fontStyle=1" value="Data pipeline high-level overview" vertex="1">
-          <mxGeometry height="30" width="552.5" x="177.5" y="20" as="geometry" />
+        <mxCell id="uA4Ivkk-DOXssOZ8pqqx-12" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=default;align=center;verticalAlign=middle;rounded=0;fontFamily=Verdana;fontSize=27;fontColor=#666666;fontStyle=1" value="Taxi trips data pipeline high-level overview" vertex="1">
+          <mxGeometry height="30" width="552.5" x="172.5" y="60" as="geometry" />
         </mxCell>
         <mxCell id="uA4Ivkk-DOXssOZ8pqqx-13" parent="1" style="image;aspect=fixed;html=1;align=center;fontSize=12;image=img/lib/azure2/general/File.svg;points=[[0.5,0.003,0],[0.5,0.998,0],[0,0.5,0],[1,0.5,0],[0.984,0.32,0],[0.993,0.985,0],[0.007,0.985,0],[0.007,0.015,0]];labelPerimeter=1;" value="" vertex="1">
           <mxGeometry height="40" width="32.46" x="63.769999999999996" y="210" as="geometry" />
