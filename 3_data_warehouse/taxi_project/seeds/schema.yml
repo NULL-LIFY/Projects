@@ -1,0 +1,10 @@
+version: 2
+
+seeds:
+  - name: wmo_weather_codes
+    description: "WMO weather interpretation codes used by Open-Meteo (code to description)"
+    columns:
+      - name: weather_code
+        data_tests:
+          - unique
+          - not_null
