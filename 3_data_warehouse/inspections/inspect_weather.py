@@ -15,7 +15,7 @@ PARAMS = {
 
 FOLDER = pathlib.Path("data/raw/weather")
 FOLDER.mkdir(parents=True, exist_ok=True)
-f = FOLDER / "weather_2025-01.json"
+f = FOLDER / "inspect_weather_2025-01.json"
 
 # Download the weather data if it doesn't exist
 if not f.exists():
