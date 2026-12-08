@@ -8,7 +8,7 @@ BASE = "https://d37ci6vzurychx.cloudfront.net/trip-data"
 MONTH = "2025-01"   # which month to inspect
 
 # the 3_data_warehouse folder is one level above this file's folder (ingestion)
-FOLDER = pathlib.Path(__file__).resolve().parent.parent / "data" / "raw" / "trips"
+FOLDER = pathlib.Path(__file__).resolve().parent.parent / "data" / "raw"
 
 # checks shared by yellow and green, as (label to print, SQL condition that is true for a bad row)
 FARE_CHECKS = [
@@ -95,7 +95,7 @@ def inspect(taxi, cfg):
         a table of problem counts, and the number of fully duplicated rows.
     """
     name = f"{taxi}_tripdata_{MONTH}.parquet"
-    f = FOLDER / name
+    f = FOLDER / taxi / name
     got = download(f"{BASE}/{name}", f)
     print(f"\n{'=' * 60}\n{taxi.upper()} {name} ({'downloaded' if got else 'file exists'})")
     print("file size (MB):", round(f.stat().st_size / 1_000_000, 1))
@@ -115,7 +115,7 @@ def inspect(taxi, cfg):
         ("pickup time is null", f"{pu} IS NULL"),
         ("dropoff time is null", f"{do} IS NULL"),
         ("dropoff before pickup", f"{do} < {pu}"),
-        ("pickup outisde this month", f"{pu} < DATE '{start}' OR {pu} >= DATE '{end}'"),
+        ("pickup outside this month", f"{pu} < DATE '{start}' OR {pu} >= DATE '{end}'"),
         ("pickup zone is null", "PULocationID IS NULL"),
         ("dropoff zone is null", "DOLocationID IS NULL"),
         ("pickup zone not in 1-265", "PULocationID < 1 OR PULocationID > 265"),

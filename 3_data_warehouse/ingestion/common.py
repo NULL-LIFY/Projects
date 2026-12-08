@@ -1,12 +1,24 @@
 # Common utilities for data ingestion
 import pathlib
+
 import duckdb
 import requests
 
 # Path to the root of the project, raw data directory, and database file
-ROOT = pathlib.Path(__file__).resolve().parent.parent
+ROOT = pathlib.Path(__file__).resolve().parent.parent   # the 3_data_warehouse folder
 RAW = ROOT / "data" / "raw"
 DB_PATH = ROOT / "taxi.duckdb"
+
+# TLC source and the taxi types to ingest
+BASE_URL = "https://d37ci6vzurychx.cloudfront.net/trip-data"
+
+TAXI_TYPES = {
+    "yellow": {"prefix": "yellow", "table": "bronze_yellow"},
+    "green":  {"prefix": "green",  "table": "bronze_green"},
+    "fhv":    {"prefix": "fhv",    "table": "bronze_fhv"},
+    "fhvhv":  {"prefix": "fhvhv",  "table": "bronze_fhvhv"},
+}
+
 
 # Function to connect to the DuckDB database
 def connect():
@@ -20,6 +32,7 @@ def connect():
         A DuckDB connection object, used as `con` in the other functions.
     """
     return duckdb.connect(str(DB_PATH))
+
 
 # Function to download a file from a URL to a destination path
 def download(url, dest, params=None, timeout=120):
@@ -53,14 +66,29 @@ def download(url, dest, params=None, timeout=120):
         return False
     tmp = dest.with_suffix(".part")
     with requests.get(url, params=params, stream=True, timeout=timeout) as r:
-      if not r.ok:
-        print(r.status_code, r.text[:500])
-      r.raise_for_status()
-      with open(tmp, "wb") as out:
-          for chunk in r.iter_content(1024 * 1024):
-              out.write(chunk)
-    tmp.rename(dest)
+        if not r.ok:
+            print(r.status_code, r.text[:500])
+        r.raise_for_status()
+        with open(tmp, "wb") as out:
+            for chunk in r.iter_content(1024 * 1024):
+                out.write(chunk)
+    tmp.rename(dest)  # only a complete download gets the real name
     return True
+
+
+# Function to get the file name, URL, and local path for a taxi type and month
+def trip_file(taxi_type, year, month):
+    """Return (file_name, url, local_path) for one taxi type and month.
+
+    Arguments:
+        taxi_type (str): A key of TAXI_TYPES: "yellow", "green", "fhv", or "fhvhv".
+        year (int): Four-digit year, e.g. 2025.
+        month (int): Month number 1-12 (zero-padded automatically).
+    """
+    prefix = TAXI_TYPES[taxi_type]["prefix"]
+    name = f"{prefix}_tripdata_{year}-{month:02d}.parquet"
+    return name, f"{BASE_URL}/{name}", RAW / taxi_type / name
+
 
 def load_file(con, table, source_name, select_sql):
     """Append one source file's rows to a bronze table, exactly once.
@@ -74,7 +102,7 @@ def load_file(con, table, source_name, select_sql):
 
     Arguments:
         con: A DuckDB connection, from connect().
-        table (str): Name of the bronze table to load into, e.g. "bronze_trips".
+        table (str): Name of the bronze table to load into, e.g. "bronze_yellow".
         source_name (str): A unique label for this file, usually the file name,
             e.g. "yellow_tripdata_2025-01.parquet". It is stored in
             _source_file and used to detect files that were already loaded.
@@ -105,15 +133,17 @@ def load_file(con, table, source_name, select_sql):
     if already:
         return "skipped (already loaded)"
 
-    have = {r[0]: r[1] for r in con.execute(f"DESCRIBE {table}").fetchall()}
+    # column names are lowercased because DuckDB treats them as case-insensitive
+    # (TLC sometimes changes capitalization, e.g. Airport_fee vs airport_fee)
+    have = {r[0].lower(): r[1] for r in con.execute(f"DESCRIBE {table}").fetchall()}
     con.execute("BEGIN")
     try:
         for name, typ, *_ in con.execute(f"DESCRIBE ({wrapped})").fetchall():
-            if name not in have:
-                con.execute(f"ALTER TABLE {table} ADD COLUMN {name} {typ}")
-                print(f"New column in {source_name}: {name} ({typ})")
-            elif have[name] != typ:
-                print(f"WARNING type differs for {name}: table has {have[name]}, file has {typ}")
+            if name.lower() not in have:
+                con.execute(f'ALTER TABLE {table} ADD COLUMN "{name}" {typ}')
+                print(f"    new column in {source_name}: {name} ({typ})")
+            elif have[name.lower()] != typ:
+                print(f"    WARNING type differs for {name}: table has {have[name.lower()]}, file has {typ}")
         con.execute(f"INSERT INTO {table} BY NAME {wrapped}")
         con.execute("COMMIT")
     except Exception:
