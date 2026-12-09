@@ -120,18 +120,21 @@ def load_file(con, table, source_name, select_sql):
     wrapped = (f"SELECT *, '{source_name}' AS _source_file, now() AS _loaded_at "
                f"FROM ({select_sql})")
 
+    # Count the number of rows in the source file, for reporting
+    src_rows = con.execute(f"SELECT COUNT(*) FROM ({select_sql})").fetchone()[0]
+
     exists = con.execute(
         "SELECT COUNT(*) FROM information_schema.tables WHERE table_name = ?", [table]
     ).fetchone()[0]
     if not exists:
         con.execute(f"CREATE TABLE {table} AS {wrapped}")
-        return "created table and loaded"
+        return "created table and loaded ({src_rows:,} rows)"
 
     already = con.execute(
         f"SELECT COUNT(*) FROM {table} WHERE _source_file = ?", [source_name]
     ).fetchone()[0]
-    if already:
-        return "skipped (already loaded)"
+    if already == src_rows:
+        return f"skipped (already loaded, {already:,} rows match source)"
 
     # column names are lowercased because DuckDB treats them as case-insensitive
     # (TLC sometimes changes capitalization, e.g. Airport_fee vs airport_fee)
@@ -149,4 +152,6 @@ def load_file(con, table, source_name, select_sql):
     except Exception:
         con.execute("ROLLBACK")
         raise
-    return "loaded"
+    if already:
+        return f"RELOADED (had {already:,}, source {src_rows:,})"
+    return f"loaded ({src_rows:,} rows)"

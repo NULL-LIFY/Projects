@@ -23,8 +23,8 @@ def main():
             status = load_file(con, table, name,
                                f"SELECT * FROM read_parquet('{path.as_posix()}')")
             print(f"{year}-{month:02d}: {'downloaded' if got else 'file exists'}, {status}")
-            n = con.execute(f"SELECT COUNT(*) FROM {table}").fetchone()[0]
-            print(f"  {table} row count: {n:,}")
+            n = con.execute(f"SELECT COUNT(*) FROM {table} WHERE _source_file = ?", [name]).fetchone()[0]
+            print(f"  {table} rows for {name}: {n:,}")
 
 if __name__ == "__main__":
     main()
