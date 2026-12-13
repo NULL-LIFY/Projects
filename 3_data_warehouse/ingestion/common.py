@@ -128,7 +128,7 @@ def load_file(con, table, source_name, select_sql):
     ).fetchone()[0]
     if not exists:
         con.execute(f"CREATE TABLE {table} AS {wrapped}")
-        return "created table and loaded ({src_rows:,} rows)"
+        return f"created table and loaded ({src_rows:,} rows)"
 
     already = con.execute(
         f"SELECT COUNT(*) FROM {table} WHERE _source_file = ?", [source_name]
