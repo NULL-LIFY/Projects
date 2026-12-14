@@ -1,3 +1,21 @@
+"""Profile bronze_yellow to find data quality problems before building silver.
+
+Checks run, in order:
+  1. Schema: column names and types as loaded.
+  2. Nulls and ranges: nulls, zero or negative values, min/max of key columns.
+  3. Bad times: dropoff before pickup, zero duration, pickups outside Jan-Mar 2025.
+  4. Duplicates: fully identical rows, ignoring the audit columns.
+  5. Zone IDs: null or unknown pickup/dropoff IDs against bronze_zones.
+  6. Payment types: row counts, and how nulls and bad values spread across them.
+  7. Percentiles: where the outlier tail starts for distance, fare and duration.
+  8. Payment type 0: whether its rows carry a real total_amount.
+
+Arguments:
+  None. Run the file directly; it reads from the DuckDB file set in common.py.
+
+Returns:
+  None. Prints the results of each check.
+"""
 from common import connect
 
 con = connect()
@@ -6,6 +24,7 @@ print("\nSCHEMA")
 for row in con.execute("DESCRIBE bronze_yellow").fetchall():
   print(" ", row[0], row[1])
 
+# Zero or negative distances and fares are candidates for cleaning in silver
 print("\nNULLS AND RANGES")
 print(con.execute("""
   SELECT
@@ -26,6 +45,8 @@ print(con.execute("""
   """
 ).fetchdf().T)
 
+# The TLC monthly files can contain stray rows from other months, hence the
+# outside_jan_mar check
 print("\nBAD TIMES")
 print(con.execute("""
   SELECT
@@ -36,12 +57,17 @@ print(con.execute("""
   """
 ).fetchdf().T)
 
+# The audit columns are excluded because they differ between files, which
+# would make otherwise identical rows look unique
 print("\nDUPLICATES (full-row, ignoring audit columns)")
 print(con.execute("""
   SELECT
     (SELECT COUNT(*) FROM bronze_yellow) - (SELECT COUNT(*) FROM (SELECT DISTINCT * EXCLUDE (_source_file, _loaded_at) FROM bronze_yellow)) AS duplicate_rows
 """).fetchone())
 
+# LEFT JOIN keeps unmatched trips so they can be counted. A NULL ID is a
+# different problem from an ID that is missing from the lookup, so they are
+# counted separately. The CAST matches the zone IDs to the trip ID type.
 print("\nZONE IDs NOT IN bronze_zones and NULLS")
 print(con.execute("""
   SELECT
@@ -60,6 +86,8 @@ print(con.execute("""
   SELECT payment_type, COUNT(*) FROM bronze_yellow GROUP BY 1 ORDER BY 2 DESC
 """).fetchall())
 
+# Checks whether nulls and bad values concentrate in specific payment types
+# instead of being spread evenly
 print("\nNULL PASSENGERS vs PAYMENT TYPE")
 print(con.execute("""
   SELECT payment_type,
@@ -73,6 +101,9 @@ print(con.execute("""
   ORDER BY 1
 """).fetchdf())
 
+# Only rows with dropoff after pickup, so negative durations don't skew the
+# minutes. The 99.9% and 99.99% quantiles show where the extreme tail starts,
+# which helps choose outlier cutoffs for silver.
 print("\nPERCENTILES (valid-time rows only)")
 print(con.execute("""
   SELECT
@@ -84,6 +115,8 @@ print(con.execute("""
   WHERE tpep_dropoff_datetime > tpep_pickup_datetime
     """).fetchdf().T)
 
+# Payment type 0 (flex fare in the TLC data dictionary) can have a
+# non-positive fare_amount; this checks whether total_amount is still usable
 print("\nTYPE 0: is total_amount positive when fare_amount isn't?")
 print(con.execute("""
   SELECT COUNT(*) AS rows,
