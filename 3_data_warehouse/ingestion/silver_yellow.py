@@ -47,7 +47,7 @@ def build_stage_sql(period_start, period_end):
         store_and_fwd_flag,
         PULocationID::INTEGER AS pu_zone_id,
         DOLocationID::INTEGER AS do_zone_id,
-        payment_type::INTEGER AS payment_type,
+        payment_type AS payment_type,
         fare_amount,
         extra,
         mta_tax,
