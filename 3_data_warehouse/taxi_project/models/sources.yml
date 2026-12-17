@@ -1,0 +1,9 @@
+version: 2
+
+sources:
+  - name: bronze
+    schema: main # bronze layer
+    tables:
+      - name: bronze_yellow
+      - name: bronze_zones
+      - name: bronze_weather
