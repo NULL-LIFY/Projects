@@ -1,0 +1,20 @@
+version: 2
+
+models:
+  - name: silver_yellow
+    columns:
+    - name: pickup_ts
+      data_tests: [not_null]
+    - name: pu_zone_id
+      data_tests: [not_null]
+    - name: do_zone_id
+      data_tests: [not_null]
+
+  - name: silver_yellow_rejects
+    columns:
+      - name: reject_reason
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['pickup_outside_period', 'dropoff_before_pickup', 'zero_duration', 'duration_over_cap', 'distance_over_cap', 'fare_over_cap', 'non_positive_fare_type_1_2_5']
