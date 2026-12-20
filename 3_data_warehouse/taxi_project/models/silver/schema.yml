@@ -18,3 +18,26 @@ models:
           - accepted_values:
               arguments:
                 values: ['pickup_outside_period', 'dropoff_before_pickup', 'zero_duration', 'duration_over_cap', 'distance_over_cap', 'fare_over_cap', 'non_positive_fare_type_1_2_5']
+
+  - name: silver_weather
+    columns:
+      - name: weather_hour_ny
+        data_tests: [unique, not_null]
+      - name: weather_hour_utc
+        data_tests: [unique, not_null]
+      - name: weather_code
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('wmo_weather_codes')
+                field: weather_code
+
+  - name: silver_zones
+    columns:
+      - name: location_id
+        data_tests: [unique, not_null]
+      - name: borough
+        data_tests: [not_null]
+      - name: zone_name
+        data_tests: [not_null]

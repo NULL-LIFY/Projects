@@ -34,3 +34,7 @@ models:
     silver:
       +materialized: table
       +schema: silver
+
+seeds:
+  taxi_project:
+    +schema: main
