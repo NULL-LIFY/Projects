@@ -11,7 +11,7 @@ WITH base AS (
     store_and_fwd_flag,
     PULocationID AS pu_zone_id,
     DOLocationID AS do_zone_id,
-    payment_type AS payment_type,
+    payment_type::INTEGER AS payment_type,
     fare_amount,
     extra,
     mta_tax,
