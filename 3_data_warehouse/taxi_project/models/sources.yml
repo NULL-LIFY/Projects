@@ -6,5 +6,7 @@ sources:
     tables:
       - name: bronze_yellow
       - name: bronze_green
+      - name: bronze_fhv
+      - name: bronze_fhvhv
       - name: bronze_zones
       - name: bronze_weather
