@@ -1,4 +1,4 @@
-{{ config(materialize = 'view') }}
+{{ config(materialized = 'view') }}
 
 WITH base AS (
   SELECT
