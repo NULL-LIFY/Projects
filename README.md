@@ -44,7 +44,7 @@ An end-to-end pipeline that turns **77 million raw NYC trip records** (January t
 
 ## Dashboard
 
-![Power BI dashboard](illustrations/dashboard.png)
+![Power BI dashboard](3_data_warehouse/illustrations/Dashboard.png)
 
 - March had 26.87M trips, up 9.6% from February, but the daily average fell 1.01%. The longer month explains the increase.
 - Saturday is the busiest day and 6 PM the busiest hour.
